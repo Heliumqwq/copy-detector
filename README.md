@@ -19,8 +19,8 @@
 
 到 [Releases](https://github.com/Heliumqwq/copy-detector/releases) 下载：
 
-- [CopyDetector-Setup-简洁版.exe](https://github.com/Heliumqwq/copy-detector/releases/download/simple/CopyDetector-Setup-简洁版.exe)：简洁版安装包，推荐。自包含单文件，不需要另装 .NET。
-- [CopyDetector-简洁版.exe](https://github.com/Heliumqwq/copy-detector/releases/download/simple/CopyDetector-简洁版.exe)：简洁版绿色包，直接双击运行。
+- [CopyDetector-Setup-Simple.exe](https://github.com/Heliumqwq/copy-detector/releases/download/simple/CopyDetector-Setup-Simple.exe)：简洁版安装包，推荐。自包含单文件，不需要另装 .NET。
+- [CopyDetector-Simple.exe](https://github.com/Heliumqwq/copy-detector/releases/download/simple/CopyDetector-Simple.exe)：简洁版绿色包，直接双击运行。
 
 原来的 v1.0.0 仍保留在 Releases 里，没有删也没有覆盖。简洁版只是换了界面和文案，功能一样，版本号仍是 1.0.0。
 
@@ -54,8 +54,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 产物在 `dist\`：
 
-- `CopyDetector.exe` / `CopyDetector-简洁版.exe`：绿色版
-- `CopyDetector-Setup-简洁版.exe`：安装包
+- `CopyDetector.exe` / `CopyDetector-Simple.exe`：绿色版
+- `CopyDetector-Setup-Simple.exe`：简洁版安装包
 
 `build.ps1 -SkipIcon` 跳过图标生成，`build.ps1 -SkipInstaller` 只发布绿色版。
 

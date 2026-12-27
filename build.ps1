@@ -28,7 +28,7 @@ dotnet publish "src\CopyDetector\CopyDetector.csproj" `
     -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败" }
 
-$version = "简洁版"
+$version = "Simple"
 Copy-Item -LiteralPath (Join-Path $publishDir "CopyDetector.exe") -Destination (Join-Path $distDir "CopyDetector.exe") -Force
 Copy-Item -LiteralPath (Join-Path $publishDir "CopyDetector.exe") -Destination (Join-Path $distDir "CopyDetector-$version.exe") -Force
 
