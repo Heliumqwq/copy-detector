@@ -107,6 +107,8 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 
 - 首个版本
 
-## License
+## 协议
 
-[MIT](LICENSE)
+用的是最近很火的 [MIT + No Claude（MITNC-1.1）](https://github.com/the-shop/mitnc)，不是传统的开源协议：除了 Anthropic 及其关联方之外，其他人照常可以免费用、改、分发、拿去卖，但不能再转授权给 Anthropic。完整条款见 [LICENSE](LICENSE)。
+
+严格说它属于 source-available（源码可用），不算 OSI 认可的开源，GitHub 上会显示成 Other。
