@@ -4,5 +4,5 @@ namespace CopyDetector.Models;
 public sealed record CopyCheckResult(bool Success, string Subtitle)
 {
     public static CopyCheckResult Failed() =>
-        new(false, "没有选中可复制的内容，或当前应用未写入剪贴板");
+        new(false, "没有选中内容，或者这个程序不允许复制");
 }

@@ -25,7 +25,7 @@ public sealed class TrayService : IDisposable
         _toggleItem = new WinForms.ToolStripMenuItem("暂停检测");
         _toggleItem.Click += (_, _) => onToggleEnabled();
 
-        var exitItem = new WinForms.ToolStripMenuItem("退出复制检测器");
+        var exitItem = new WinForms.ToolStripMenuItem("退出");
         exitItem.Click += (_, _) => onExit();
 
         _menu.Items.Add(openItem);
@@ -36,7 +36,7 @@ public sealed class TrayService : IDisposable
         _notifyIcon = new WinForms.NotifyIcon
         {
             Icon = LoadIcon(),
-            Text = "复制检测器 · 正在监听 Ctrl+C",
+            Text = "复制检测器 - 正在监听 Ctrl+C",
             ContextMenuStrip = _menu,
             Visible = true
         };
@@ -70,7 +70,7 @@ public sealed class TrayService : IDisposable
     public void UpdateEnabledState(bool enabled)
     {
         _toggleItem.Text = enabled ? "暂停检测" : "恢复检测";
-        _notifyIcon.Text = enabled ? "复制检测器 · 正在监听 Ctrl+C" : "复制检测器 · 检测已暂停";
+        _notifyIcon.Text = enabled ? "复制检测器 - 正在监听 Ctrl+C" : "复制检测器 - 已暂停";
     }
 
     public void ShowBalloon(string title, string text)

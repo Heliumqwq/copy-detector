@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:CopyDetector.Overlay"
         Title="CopyDetectorOverlay"
-        Width="600" Height="280"
+        Width="520" Height="220"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ShowInTaskbar="False" ShowActivated="False" Topmost="True"
         ResizeMode="NoResize" Focusable="False"
@@ -13,9 +13,9 @@
     <Grid x:Name="Root" Background="Transparent" Opacity="0">
         <local:ParticleCanvas x:Name="Particles" />
 
-        <Border x:Name="Card" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,48,0,0"
-                MinWidth="300" MaxWidth="450" CornerRadius="22" BorderThickness="1.2" Padding="15,11,20,11"
-                RenderTransformOrigin="0.5,0.5">
+        <Border x:Name="Card" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,36,0,0"
+                MinWidth="220" MaxWidth="430" CornerRadius="10" BorderThickness="1" Padding="10,9,14,9"
+                Background="#F21F2125" BorderBrush="#3F6B55" RenderTransformOrigin="0.5,0.5">
             <Border.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="CardScale" ScaleX="1" ScaleY="1" />
@@ -23,7 +23,7 @@
                 </TransformGroup>
             </Border.RenderTransform>
             <Border.Effect>
-                <DropShadowEffect x:Name="CardShadow" BlurRadius="24" ShadowDepth="5" Opacity="0.55" Color="#000000" />
+                <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.35" Color="#000000" />
             </Border.Effect>
             <Grid>
                 <Grid.ColumnDefinitions>
@@ -31,43 +31,34 @@
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Grid x:Name="IconWrap" Width="42" Height="42" VerticalAlignment="Center">
+                <Grid x:Name="IconWrap" Width="30" Height="30" VerticalAlignment="Center">
                     <Ellipse x:Name="IconBg" />
-                    <Path x:Name="CheckIcon" Data="M 11,21.5 L 18,28.5 L 31,14.5"
-                          Stroke="#FFFFFF" StrokeThickness="3.2"
+                    <Path x:Name="CheckIcon" Data="M 8,15.5 L 13,20.5 L 22,10.5"
+                          Stroke="#FFFFFF" StrokeThickness="2.4"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
-                    <Path x:Name="CrossIcon" Data="M 13.5,13.5 L 28.5,28.5 M 28.5,13.5 L 13.5,28.5"
-                          Stroke="#FFFFFF" StrokeThickness="3.2"
+                    <Path x:Name="CrossIcon" Data="M 9.5,9.5 L 20.5,20.5 M 20.5,9.5 L 9.5,20.5"
+                          Stroke="#FFFFFF" StrokeThickness="2.4"
                           StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" />
                 </Grid>
 
-                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                <StackPanel Grid.Column="1" Margin="9,0,0,0" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="TitleText" Text="已复制" FontSize="19" FontWeight="Bold"
-                                   Foreground="#F8FAFC" VerticalAlignment="Center" />
-                        <Border x:Name="ComboChip" Visibility="Collapsed" Margin="10,1,0,0"
-                                CornerRadius="9" Padding="8,2,8,3" VerticalAlignment="Center"
-                                RenderTransformOrigin="0.5,0.5">
-                            <Border.Background>
-                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                    <GradientStop Color="#FDE047" Offset="0" />
-                                    <GradientStop Color="#F59E0B" Offset="0.55" />
-                                    <GradientStop Color="#FB7185" Offset="1" />
-                                </LinearGradientBrush>
-                            </Border.Background>
-                            <TextBlock x:Name="ComboText" Text="COMBO ×2" FontSize="12" FontWeight="Bold" Foreground="#241300" />
-                        </Border>
+                        <TextBlock x:Name="TitleText" Text="已复制" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="#F3F4F6" VerticalAlignment="Center" />
+                        <TextBlock x:Name="ComboText" Visibility="Collapsed" Margin="9,1,0,0"
+                                   FontSize="12.5" FontWeight="SemiBold" Foreground="#F0B429"
+                                   VerticalAlignment="Center" />
                     </StackPanel>
-                    <TextBlock x:Name="SubtitleText" Margin="0,3,0,0" FontSize="12.5" Foreground="#A9B6CA"
-                               TextTrimming="CharacterEllipsis" MaxWidth="350" HorizontalAlignment="Left" />
+                    <TextBlock x:Name="SubtitleText" Margin="0,2,0,0" FontSize="11.5" Foreground="#B4BAC5"
+                               TextTrimming="CharacterEllipsis" MaxWidth="340" HorizontalAlignment="Left" />
                 </StackPanel>
             </Grid>
         </Border>
 
         <Border x:Name="PlacementHint" Visibility="Collapsed" HorizontalAlignment="Center" VerticalAlignment="Top"
-                Margin="0,144,0,0" Background="#F2101726" BorderBrush="#6634D399" BorderThickness="1"
-                CornerRadius="12" Padding="14,7">
-            <TextBlock Text="按住拖动到目标位置 · 松开保存 · 右键取消" Foreground="#CBD5E1" FontSize="12" />
+                Margin="0,108,0,0" Background="#F22A2D32" BorderBrush="#4A4F58" BorderThickness="1"
+                CornerRadius="6" Padding="10,5">
+            <TextBlock Text="拖动到想放的位置，松开保存；按 Esc 或右键取消" Foreground="#D0D5DD" FontSize="11.5" />
         </Border>
     </Grid>
 </Window>

@@ -10,25 +10,22 @@ using CopyDetector.Models;
 namespace CopyDetector.Overlay;
 
 /// <summary>
-/// 置顶、点击穿透的悬浮提示层：展示复制成功/失败、COMBO 计数与粒子特效。
-/// 位置可在设置窗口中通过预设或拖拽调整。
+/// 置顶、点击穿透的提示层：显示有没有复制成功，连续复制时显示连击并撒一点纸屑。
+/// 位置可以在设置窗口里选预设，也可以直接拖。
 /// </summary>
 public partial class OverlayWindow : Window
 {
-    public const double CardTop = 48;
-    public const double CardCenterY = 82;
+    public const double CardTop = 36;
+    public const double CardCenterY = 65;
 
-    private static readonly Brush SuccessIconBrush = CreateGradientBrush("#34D399", "#059669");
-    private static readonly Brush FailureIconBrush = CreateGradientBrush("#FB7185", "#DC2626");
-    private static readonly Brush SuccessBorderBrush = CreateSolidBrush("#7A34D399");
-    private static readonly Brush ComboBorderBrush = CreateSolidBrush("#B3FBBF24");
-    private static readonly Brush FailureBorderBrush = CreateSolidBrush("#80F87171");
-    private static readonly Brush PlacementBorderBrush = CreateSolidBrush("#CC34D399");
-    private static readonly Brush SuccessCardBrush = CreateCardBrush("#1C2638", "#111725");
-    private static readonly Brush ComboCardBrush = CreateCardBrush("#27243A", "#151320");
-    private static readonly Brush FailureCardBrush = CreateCardBrush("#2A1C28", "#17101A");
-    private static readonly Brush SubtitleSuccessBrush = CreateSolidBrush("#A9B6CA");
-    private static readonly Brush SubtitleFailureBrush = CreateSolidBrush("#F0A8A8");
+    private static readonly Brush SuccessIconBrush = CreateSolidBrush("#2EA043");
+    private static readonly Brush FailureIconBrush = CreateSolidBrush("#CF222E");
+    private static readonly Brush SuccessBorderBrush = CreateSolidBrush("#3F6B55");
+    private static readonly Brush ComboBorderBrush = CreateSolidBrush("#806A32");
+    private static readonly Brush FailureBorderBrush = CreateSolidBrush("#7A3B3B");
+    private static readonly Brush PlacementBorderBrush = CreateSolidBrush("#4C8C6B");
+    private static readonly Brush SubtitleSuccessBrush = CreateSolidBrush("#B4BAC5");
+    private static readonly Brush SubtitleFailureBrush = CreateSolidBrush("#E3A6A6");
     private static readonly Brush PlacementHitBackground = new SolidColorBrush(Color.FromArgb(1, 255, 255, 255));
 
     private readonly DispatcherTimer _hideTimer;
@@ -135,7 +132,6 @@ public partial class OverlayWindow : Window
         _lastSuccessUtc = DateTime.MinValue;
     }
 
-    /// <summary>展示一次真实的复制检测结果，返回当前 COMBO 数。</summary>
     public int ShowResult(CopyCheckResult result)
     {
         if (_placementMode)
@@ -172,7 +168,6 @@ public partial class OverlayWindow : Window
         return combo;
     }
 
-    /// <summary>设置界面调整外观/位置时的实时预览，不影响 COMBO 计数。</summary>
     public void ShowPreview()
     {
         if (_placementMode)
@@ -182,7 +177,7 @@ public partial class OverlayWindow : Window
 
         bool alreadyPreviewing = IsVisible && _isPreviewShowing && !_hiding;
         _isPreviewShowing = true;
-        ApplyResultVisual(new CopyCheckResult(true, "悬浮提示预览 · 位置与透明度实时生效"), 0);
+        ApplyResultVisual(new CopyCheckResult(true, "改这里就能看到提示窗口的实际效果"), 0);
         ShowWindowAnimated(true, 0, skipPop: alreadyPreviewing);
     }
 
@@ -204,15 +199,14 @@ public partial class OverlayWindow : Window
         CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
         CardTranslate.BeginAnimation(TranslateTransform.XProperty, null);
 
-        Card.Background = SuccessCardBrush;
         Card.BorderBrush = PlacementBorderBrush;
         IconBg.Fill = SuccessIconBrush;
         CheckIcon.Visibility = Visibility.Visible;
         CrossIcon.Visibility = Visibility.Collapsed;
-        TitleText.Text = "调整显示位置";
-        SubtitleText.Text = "按住拖动到目标位置 · 松开保存 · 右键取消";
+        TitleText.Text = "调整提示位置";
+        ComboText.Visibility = Visibility.Collapsed;
+        SubtitleText.Text = "按住拖到合适的位置，松开就保存";
         SubtitleText.Foreground = SubtitleSuccessBrush;
-        ComboChip.Visibility = Visibility.Collapsed;
         PlacementHint.Visibility = Visibility.Visible;
 
         Root.Background = PlacementHitBackground;
@@ -225,23 +219,14 @@ public partial class OverlayWindow : Window
             Show();
         }
 
-        Opacity = Math.Max(0.92, _settings.Opacity);
+        Opacity = Math.Max(0.95, _settings.Opacity);
         ApplyWindowStyles(clickThrough: false);
         Activate();
         Focus();
         Root.Opacity = 1;
         AssertTopmost();
-
-        CardScale.ScaleX = CardScale.ScaleY = 0.92;
-        var grow = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180))
-        {
-            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-        };
-        CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-        CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
 
-    /// <summary>结束拖拽定位；save=true 时把当前位置写回设置对象。</summary>
     public void EndPlacement(bool save)
     {
         if (!_placementMode)
@@ -275,7 +260,6 @@ public partial class OverlayWindow : Window
         }
     }
 
-    /// <summary>外部（如托盘打开设置）中断定位模式，不触发完成事件。</summary>
     public void CancelPlacement()
     {
         if (!_placementMode)
@@ -402,39 +386,28 @@ public partial class OverlayWindow : Window
         bool success = result.Success;
         bool comboActive = success && combo >= 2;
 
-        Card.Background = success ? (comboActive ? ComboCardBrush : SuccessCardBrush) : FailureCardBrush;
         Card.BorderBrush = success ? (comboActive ? ComboBorderBrush : SuccessBorderBrush) : FailureBorderBrush;
         IconBg.Fill = success ? SuccessIconBrush : FailureIconBrush;
         CheckIcon.Visibility = success ? Visibility.Visible : Visibility.Collapsed;
         CrossIcon.Visibility = success ? Visibility.Collapsed : Visibility.Visible;
 
-        TitleText.Text = success ? "已复制" : "未复制到内容";
+        TitleText.Text = success ? "已复制" : "没有复制成功";
         SubtitleText.Text = result.Subtitle;
         SubtitleText.Foreground = success ? SubtitleSuccessBrush : SubtitleFailureBrush;
 
         if (comboActive)
         {
-            ComboChip.Visibility = Visibility.Visible;
-            ComboText.Text = FormatCombo(combo);
-            double chipScale = 1.0 + Math.Min(combo, 10) * 0.015;
-            ComboChip.RenderTransform = new ScaleTransform(chipScale, chipScale);
+            ComboText.Text = $"连击 ×{combo}";
+            ComboText.FontSize = 12.5 + Math.Min(combo, 6) * 0.35;
+            ComboText.Visibility = Visibility.Visible;
         }
         else
         {
-            ComboChip.Visibility = Visibility.Collapsed;
+            ComboText.Visibility = Visibility.Collapsed;
         }
 
         PositionWindow();
     }
-
-    private static string FormatCombo(int combo) => combo switch
-    {
-        >= 12 => $"COMBO ×{combo} · 复制之神",
-        >= 8 => $"COMBO ×{combo} · 超神",
-        >= 5 => $"COMBO ×{combo} · 火热",
-        >= 3 => $"COMBO ×{combo} · 不错",
-        _ => $"COMBO ×{combo}"
-    };
 
     private void ShowWindowAnimated(bool success, int combo, bool skipPop)
     {
@@ -470,18 +443,14 @@ public partial class OverlayWindow : Window
             else
             {
                 Root.Opacity = 0;
-                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(110))
-                {
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                };
+                var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(90));
                 Root.BeginAnimation(OpacityProperty, fadeIn);
             }
 
             PlayCardAnimation(success, combo);
         }
 
-        double duration = _settings.DisplayDurationMs + (combo >= 5 ? 260 : 0);
-        _hideTimer.Interval = TimeSpan.FromMilliseconds(duration);
+        _hideTimer.Interval = TimeSpan.FromMilliseconds(_settings.DisplayDurationMs);
         _hideTimer.Start();
     }
 
@@ -493,47 +462,27 @@ public partial class OverlayWindow : Window
 
         if (!success)
         {
-            CardScale.ScaleX = CardScale.ScaleY = 0.92;
-            var grow = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(180))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-            };
-            CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
-            CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
-
+            CardScale.ScaleX = CardScale.ScaleY = 1;
             var shake = new DoubleAnimationUsingKeyFrames
             {
-                Duration = TimeSpan.FromMilliseconds(430)
+                Duration = TimeSpan.FromMilliseconds(260)
             };
             shake.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(-9, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(60))));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(8, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(130))));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(-6, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(200))));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(270))));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(-2, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(340))));
-            shake.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(430))));
+            shake.KeyFrames.Add(new EasingDoubleKeyFrame(-4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(55))));
+            shake.KeyFrames.Add(new EasingDoubleKeyFrame(4, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120))));
+            shake.KeyFrames.Add(new EasingDoubleKeyFrame(-2, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(185))));
+            shake.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(260))));
             CardTranslate.BeginAnimation(TranslateTransform.XProperty, shake);
             return;
         }
 
-        double start = combo >= 2 ? 0.80 : 0.88;
-        double peak = combo >= 2 ? 1.07 + Math.Min(combo, 10) * 0.007 : 1.025;
-        var pop = new DoubleAnimationUsingKeyFrames
+        CardScale.ScaleX = CardScale.ScaleY = 0.97;
+        var grow = new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(140))
         {
-            Duration = TimeSpan.FromMilliseconds(340)
+            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
         };
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(start, KeyTime.FromTimeSpan(TimeSpan.Zero)));
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(
-            peak,
-            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(110)),
-            new CubicEase { EasingMode = EasingMode.EaseOut }));
-        pop.KeyFrames.Add(new EasingDoubleKeyFrame(
-            1.0,
-            KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(340)),
-            new QuadraticEase { EasingMode = EasingMode.EaseInOut }));
-
-        CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, pop);
-        CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, pop);
+        CardScale.BeginAnimation(ScaleTransform.ScaleXProperty, grow);
+        CardScale.BeginAnimation(ScaleTransform.ScaleYProperty, grow);
     }
 
     private void HideAnimated()
@@ -546,10 +495,7 @@ public partial class OverlayWindow : Window
         _hiding = true;
         _topmostTimer.Stop();
 
-        var fadeOut = new DoubleAnimation(Root.Opacity, 0, TimeSpan.FromMilliseconds(170))
-        {
-            EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn }
-        };
+        var fadeOut = new DoubleAnimation(Root.Opacity, 0, TimeSpan.FromMilliseconds(140));
         fadeOut.Completed += (_, _) =>
         {
             if (_hiding && !_placementMode)
@@ -631,38 +577,6 @@ public partial class OverlayWindow : Window
     {
         var color = (Color)ColorConverter.ConvertFromString(hex);
         var brush = new SolidColorBrush(color);
-        brush.Freeze();
-        return brush;
-    }
-
-    private static Brush CreateGradientBrush(string fromHex, string toHex)
-    {
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 1),
-            GradientStops =
-            {
-                new GradientStop((Color)ColorConverter.ConvertFromString(fromHex), 0),
-                new GradientStop((Color)ColorConverter.ConvertFromString(toHex), 1)
-            }
-        };
-        brush.Freeze();
-        return brush;
-    }
-
-    private static Brush CreateCardBrush(string fromHex, string toHex)
-    {
-        var brush = new LinearGradientBrush
-        {
-            StartPoint = new Point(0, 0),
-            EndPoint = new Point(1, 1),
-            GradientStops =
-            {
-                new GradientStop((Color)ColorConverter.ConvertFromString(fromHex), 0),
-                new GradientStop((Color)ColorConverter.ConvertFromString(toHex), 1)
-            }
-        };
         brush.Freeze();
         return brush;
     }

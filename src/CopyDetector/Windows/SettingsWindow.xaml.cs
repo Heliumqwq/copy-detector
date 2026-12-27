@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -48,19 +47,14 @@ public partial class SettingsWindow : Window
 
         RefreshAll();
         Activate();
-        Topmost = true;
-        Topmost = false;
         Focus();
     }
 
-    /// <summary>拖拽定位结束后，只刷新位置相关的控件状态。</summary>
     public void RefreshPositionUi()
     {
         _loading = true;
         var s = _app.Settings;
-        TopCenterRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopCenter;
-        TopLeftRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopLeft;
-        TopRightRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopRight;
+        SelectPositionItem(s.PositionMode);
         MarginSlider.IsEnabled = s.PositionMode != OverlayPositionMode.Custom;
         UpdatePositionSummary();
         _loading = false;
@@ -101,9 +95,7 @@ public partial class SettingsWindow : Window
         MarginSlider.Value = s.EdgeMargin;
         MarginValue.Text = $"{s.EdgeMargin:0} px";
 
-        TopCenterRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopCenter;
-        TopLeftRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopLeft;
-        TopRightRadio.IsChecked = s.PositionMode == OverlayPositionMode.TopRight;
+        SelectPositionItem(s.PositionMode);
         MarginSlider.IsEnabled = s.PositionMode != OverlayPositionMode.Custom;
 
         AutoStartToggle.IsChecked = _app.IsAutoStartEnabled();
@@ -115,15 +107,30 @@ public partial class SettingsWindow : Window
         _loading = false;
     }
 
+    private void SelectPositionItem(OverlayPositionMode mode)
+    {
+        string tag = mode.ToString();
+        for (int i = 0; i < PositionCombo.Items.Count; i++)
+        {
+            if (PositionCombo.Items[i] is ComboBoxItem item && (string?)item.Tag == tag)
+            {
+                PositionCombo.SelectedIndex = i;
+                return;
+            }
+        }
+
+        PositionCombo.SelectedIndex = 0;
+    }
+
     private void UpdatePositionSummary()
     {
         var s = _app.Settings;
         CurrentPosText.Text = s.PositionMode switch
         {
-            OverlayPositionMode.TopCenter => $"当前位置：顶部居中 · 边距 {s.EdgeMargin:0} px",
-            OverlayPositionMode.TopLeft => $"当前位置：顶部靠左 · 边距 {s.EdgeMargin:0} px",
-            OverlayPositionMode.TopRight => $"当前位置：顶部靠右 · 边距 {s.EdgeMargin:0} px",
-            _ => $"当前位置：自定义坐标 ({s.CustomX:0}, {s.CustomY:0})"
+            OverlayPositionMode.TopCenter => $"当前位置：顶部居中，边距 {s.EdgeMargin:0} px",
+            OverlayPositionMode.TopLeft => $"当前位置：顶部靠左，边距 {s.EdgeMargin:0} px",
+            OverlayPositionMode.TopRight => $"当前位置：顶部靠右，边距 {s.EdgeMargin:0} px",
+            _ => $"当前位置：自定义位置 ({s.CustomX:0}, {s.CustomY:0})"
         };
     }
 
@@ -134,36 +141,24 @@ public partial class SettingsWindow : Window
 
         if (!enabled)
         {
-            StatusTitle.Text = "检测已暂停";
-            StatusSubtitle.Text = "可在左侧开关或托盘菜单中恢复检测";
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(148, 163, 184));
-            StatusHalo.Visibility = Visibility.Collapsed;
-            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(203, 213, 225));
-            StatusBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(38, 50, 72));
-            StatusBanner.Background = new LinearGradientBrush(
-                Color.FromRgb(20, 27, 41), Color.FromRgb(15, 21, 33), 0);
+            StatusTitle.Text = "已暂停";
+            StatusSubtitle.Text = "勾选下面的「启用复制检测」就能继续使用";
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(154, 164, 178));
+            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(48, 54, 61));
         }
         else if (!hookOk)
         {
             StatusTitle.Text = "监听启动失败";
-            StatusSubtitle.Text = "无法安装全局键盘钩子，请查看错误日志后重试";
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(248, 113, 113));
-            StatusHalo.Visibility = Visibility.Collapsed;
-            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(254, 226, 226));
-            StatusBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(92, 42, 48));
-            StatusBanner.Background = new LinearGradientBrush(
-                Color.FromRgb(42, 22, 28), Color.FromRgb(24, 16, 24), 0);
+            StatusSubtitle.Text = "键盘钩子没有装上，可以重启程序再试一次";
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(207, 34, 46));
+            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(180, 35, 24));
         }
         else
         {
-            StatusTitle.Text = "全局监听中";
-            StatusSubtitle.Text = "按下 Ctrl+C 自动检测剪贴板，提示始终置顶";
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(52, 211, 153));
-            StatusHalo.Visibility = Visibility.Visible;
-            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(236, 253, 245));
-            StatusBanner.BorderBrush = new SolidColorBrush(Color.FromRgb(30, 64, 56));
-            StatusBanner.Background = new LinearGradientBrush(
-                Color.FromRgb(18, 42, 36), Color.FromRgb(16, 26, 42), 0);
+            StatusTitle.Text = "正在监听 Ctrl+C";
+            StatusSubtitle.Text = "按 Ctrl+C 就会在屏幕上方弹出提示";
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(46, 160, 67));
+            StatusTitle.Foreground = new SolidColorBrush(Color.FromRgb(31, 35, 40));
         }
     }
 
@@ -229,14 +224,14 @@ public partial class SettingsWindow : Window
         UpdatePositionSummary();
     }
 
-    private void PresetRadio_Checked(object sender, RoutedEventArgs e)
+    private void PositionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_loading || _app == null)
         {
             return;
         }
 
-        if (sender is not RadioButton radio || radio.Tag is not string tag)
+        if (PositionCombo.SelectedItem is not ComboBoxItem item || item.Tag is not string tag)
         {
             return;
         }
@@ -247,7 +242,7 @@ public partial class SettingsWindow : Window
         }
 
         _app.Settings.PositionMode = mode;
-        MarginSlider.IsEnabled = true;
+        MarginSlider.IsEnabled = mode != OverlayPositionMode.Custom;
         _app.OnAppearanceChanged(reposition: true, preview: true);
         UpdatePositionSummary();
     }
@@ -290,26 +285,6 @@ public partial class SettingsWindow : Window
         ShowToast(want ? "已恢复复制检测" : "已暂停复制检测");
     }
 
-    private void HeaderBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            try
-            {
-                DragMove();
-            }
-            catch (InvalidOperationException)
-            {
-                // 鼠标已松开时忽略。
-            }
-        }
-    }
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e)
-    {
-        _app.HideSettingsToTray();
-    }
-
     private void DoneButton_Click(object sender, RoutedEventArgs e)
     {
         _app.HideSettingsToTray();
@@ -324,7 +299,7 @@ public partial class SettingsWindow : Window
     {
         if (!_app.TestCopy())
         {
-            ShowToast("请先开启“复制检测”开关", isError: true);
+            ShowToast("请先勾选「启用复制检测」", isError: true);
         }
     }
 
@@ -339,7 +314,7 @@ public partial class SettingsWindow : Window
     {
         ToastText.Text = message;
         ToastText.Foreground = new SolidColorBrush(
-            isError ? Color.FromRgb(252, 165, 165) : Color.FromRgb(110, 231, 183));
+            isError ? Color.FromRgb(180, 35, 24) : Color.FromRgb(26, 127, 55));
         ToastText.BeginAnimation(UIElement.OpacityProperty, null);
         ToastText.Opacity = 1;
         _toastTimer.Stop();

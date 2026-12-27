@@ -9,19 +9,19 @@
 AppId={{8E2C1F6A-5B0D-4D8E-9B3C-7A1F2D4E6C90}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
-AppVerName={#MyAppName} {#MyAppVersion}
-AppPublisher=CopyDetector
+AppVerName={#MyAppName} 简洁版
+AppPublisher=Heliumqwq
 VersionInfoVersion=1.0.0.0
 VersionInfoProductName={#MyAppName}
-VersionInfoDescription={#MyAppName} 安装程序
-VersionInfoCompany=CopyDetector
-VersionInfoCopyright=Copyright (C) 2026 CopyDetector
+VersionInfoDescription={#MyAppName} 简洁版安装程序
+VersionInfoCompany=Heliumqwq
+VersionInfoCopyright=Copyright (C) 2026 Heliumqwq
 DefaultDirName={autopf}\CopyDetector
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=CopyDetector-Setup-1.0.0
+OutputBaseFilename=CopyDetector-Setup-简洁版
 SetupIconFile=..\assets\app.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -40,8 +40,8 @@ SetupLogging=yes
 Name: "chinesesimplified"; MessagesFile: "ChineseSimplified.isl"
 
 [Tasks]
-Name: "autostart"; Description: "开机自启动（登录 Windows 后自动在托盘运行）"; GroupDescription: "启动选项："; Flags: checkedonce
-Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "附加选项："; Flags: unchecked
+Name: "autostart"; Description: "开机自启动（登录后自动运行）"; GroupDescription: "安装选项："; Flags: checkedonce
+Name: "desktopicon"; Description: "创建桌面快捷方式"; GroupDescription: "安装选项："; Flags: unchecked
 
 [Files]
 Source: "..\build\publish\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion

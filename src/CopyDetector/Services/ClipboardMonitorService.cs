@@ -105,9 +105,9 @@ public sealed class ClipboardMonitorService
             }
 
             string subtitle = files.Length == 1
-                ? $"已复制 1 个文件 · {first}"
-                : $"已复制 {files.Length} 个文件 · {first} 等";
-            return new CopyCheckResult(true, Truncate(subtitle, 46));
+                ? $"已复制 1 个文件：{first}"
+                : $"已复制 {files.Length} 个文件：{first} 等";
+            return new CopyCheckResult(true, Truncate(subtitle, 44));
         }
 
         if (data.GetDataPresent(DataFormats.Bitmap, true) ||
@@ -149,7 +149,7 @@ public sealed class ClipboardMonitorService
 
             if (format.Contains("Html", StringComparison.OrdinalIgnoreCase))
             {
-                return new CopyCheckResult(true, "已复制富文本内容");
+                return new CopyCheckResult(true, "已复制富文本");
             }
 
             return new CopyCheckResult(true, "已复制到剪贴板");
@@ -168,7 +168,7 @@ public sealed class ClipboardMonitorService
             normalized = text.Trim();
         }
 
-        string countLabel = $"{text.Length} 个字符";
+        string countLabel = $"{text.Length} 字";
         if (normalized.Length == 0)
         {
             return new CopyCheckResult(true, $"已复制文本 · {countLabel}");

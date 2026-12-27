@@ -1,4 +1,4 @@
-# 一键构建：生成图标 -> 发布自包含单文件 -> 编译安装包
+﻿# 一键构建：生成图标 -> 发布自包含单文件 -> 编译安装包
 # 用法：powershell -ExecutionPolicy Bypass -File .\build.ps1
 param(
     [switch]$SkipIcon,
@@ -28,7 +28,9 @@ dotnet publish "src\CopyDetector\CopyDetector.csproj" `
     -o $publishDir
 if ($LASTEXITCODE -ne 0) { throw "dotnet publish 失败" }
 
+$version = "简洁版"
 Copy-Item -LiteralPath (Join-Path $publishDir "CopyDetector.exe") -Destination (Join-Path $distDir "CopyDetector.exe") -Force
+Copy-Item -LiteralPath (Join-Path $publishDir "CopyDetector.exe") -Destination (Join-Path $distDir "CopyDetector-$version.exe") -Force
 
 if (-not $SkipInstaller) {
     $candidates = @(

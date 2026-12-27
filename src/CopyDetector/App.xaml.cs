@@ -70,7 +70,7 @@ public partial class App : Application
 
         if (!_keyboard.IsRunning)
         {
-            _tray.ShowBalloon("复制检测器启动异常", $"全局键盘监听未能启动：{_keyboard.LastError ?? "未知错误"}");
+            _tray.ShowBalloon("复制检测器启动失败", $"全局键盘监听没有启动：{_keyboard.LastError ?? "未知错误"}");
         }
 
         _singleInstance.StartShowSettingsListener(() => Dispatcher.BeginInvoke(new Action(ShowSettings)));
@@ -80,7 +80,7 @@ public partial class App : Application
         {
             if (_keyboard.IsRunning)
             {
-                _tray.ShowBalloonOnce("复制检测器已启动", "按 Ctrl+C 即可检测是否复制成功，提示会显示在屏幕顶部。");
+                _tray.ShowBalloonOnce("复制检测器已启动", "按 Ctrl+C 就能看到有没有复制成功。");
             }
         }
         else
@@ -178,7 +178,7 @@ public partial class App : Application
     public void HideSettingsToTray()
     {
         _settingsWindow?.Hide();
-        _tray.ShowBalloonOnce("复制检测器仍在后台运行", "按 Ctrl+C 即可检测复制；右键托盘图标可打开设置或退出。");
+        _tray.ShowBalloonOnce("复制检测器还在托盘里", "按 Ctrl+C 可以检测复制；右键托盘图标可以打开设置或退出。");
     }
 
     public void BeginPlacement()
@@ -210,7 +210,7 @@ public partial class App : Application
             return false;
         }
 
-        _overlay.ShowResult(new CopyCheckResult(true, "这是一段测试文本，用来预览复制成功的提示效果"));
+        _overlay.ShowResult(new CopyCheckResult(true, "这是一段测试文字，用来看看提示窗口长什么样"));
         return true;
     }
 
